@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grow, Then Protect Calculator</title>
+<meta name="claude:search" content="An investment growth calculator that compares three investor approaches over time, in naira or dollars. Enter starting capital, yearly return, inflation, a goal, years and contributions, or let it work out the capital needed to reach your number. Dark navy design with a chart.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;600;700;800&display=swap">
+<style>
+/* One visual world: the deck's night-navy stage. Inputs left, three investors on top; the chart sits below the fold. */
+:root{
+  --ink:#0B1626; --panel:#12233A; --line:#24395A;
+  --text:#EEF1F5; --muted:#A3B4CB; --gold:#E2B04A;
+  --a:#F08A4B; --b:#6EA0F5; --c:#4CC38A;
+  --display:'DM Serif Display', Georgia, serif;
+  --body:'Manrope', 'Segoe UI', Arial, sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--ink);color:var(--text);font-family:var(--body);font-size:16px;line-height:1.35}
+.wrap{max-width:1680px;margin:0 auto;padding:0 28px 32px;display:grid;gap:14px}
+.top{min-height:calc(100vh - 68px);display:flex;flex-direction:column;gap:clamp(10px,1.6vh,18px);padding-top:clamp(12px,2vh,24px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.eyebrow{color:var(--gold);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px;margin:0 0 2px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,4.4vh,48px);line-height:1.05;margin:0}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.ghost{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:600;font-size:15px}
+.ghost:hover{border-color:var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.main{flex:1;display:grid;grid-template-columns:minmax(290px,22%) minmax(0,1fr);gap:18px;align-items:stretch}
+@media (max-width:980px){.main{grid-template-columns:1fr}}
+.panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.inputs{display:flex;flex-direction:column;justify-content:space-between;gap:clamp(8px,1.4vh,16px);padding:clamp(14px,2.2vh,26px) 20px}
+.field label,.flabel{display:block;color:var(--muted);font-size:clamp(14px,1.75vh,17px);font-weight:600;margin-bottom:4px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.inrow{display:flex;align-items:center;gap:6px;background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:2px 12px}
+.inrow:focus-within{border-color:var(--gold)}
+.inrow span{color:var(--muted);font-weight:700;font-size:clamp(18px,2.3vh,24px)}
+.inrow input{flex:1;min-width:0;width:100%;background:transparent;border:0;color:var(--text);font:800 clamp(20px,2.7vh,28px) var(--body);padding:clamp(5px,0.9vh,10px) 0;font-variant-numeric:tabular-nums}
+.inrow input:focus{outline:none}
+.currow{display:flex;justify-content:space-between;align-items:center}
+.currow .flabel{margin:0}
+.seg{display:flex;gap:4px}
+.seg button{width:64px;background:var(--ink);color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:4px 0;font-weight:800;font-size:18px}
+.seg button[aria-pressed="true"]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+input[type=range]{width:100%;margin:2px 0 0;accent-color:var(--gold)}
+.rangehead{display:flex;justify-content:space-between;align-items:baseline}
+.rangehead label{margin:0}
+.rangehead b{font-size:clamp(18px,2.4vh,24px);font-variant-numeric:tabular-nums}
+.hint{color:var(--muted);font-size:13px;margin:4px 0 0}
+.switch{display:flex;align-items:center;gap:10px;margin-top:8px;background:transparent;border:0;color:var(--muted);font-size:clamp(14px,1.7vh,16px);font-weight:600;padding:0;text-align:left}
+.switch .knob{flex:none;width:46px;height:26px;border-radius:999px;background:var(--ink);border:1px solid var(--line);position:relative;transition:background .2s}
+.switch .knob::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:transform .2s,background .2s}
+.switch[aria-checked="true"]{color:var(--text)}
+.switch[aria-checked="true"] .knob{background:var(--gold);border-color:var(--gold)}
+.switch[aria-checked="true"] .knob::after{transform:translateX(20px);background:var(--ink)}
+.inrow.auto{border-color:var(--gold);background:#1B2A3F}
+.inrow input[readonly]{color:var(--gold)}
+.right{display:flex;flex-direction:column;gap:clamp(8px,1.4vh,14px);min-width:0}
+.number{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-left:8px solid var(--gold);border-radius:14px;padding:clamp(10px,1.6vh,18px) 24px}
+.number p{margin:0;color:var(--muted);font-size:clamp(15px,1.8vh,18px)}
+.number p strong{display:block;color:var(--text);font-size:clamp(19px,2.4vh,24px);font-weight:800}
+.number b{font-size:clamp(38px,5.6vh,60px);font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1}
+.after{margin:0 0 -4px;color:var(--gold);font-weight:800;font-size:clamp(19px,2.4vh,24px)}
+.cards{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:900px){.cards{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-top:8px solid var(--k);border-radius:18px;padding:clamp(10px,1.6vh,18px) 22px clamp(14px,2vh,22px);display:flex;flex-direction:column}
+.treebox{flex:1;position:relative;min-height:clamp(100px,15vh,170px);margin-bottom:4px}
+svg.tree{position:absolute;inset:0;display:block;width:100%;height:100%}
+.card h2{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(30px,4.4vh,46px);line-height:1.08}
+.card h2 em{font-style:normal;color:var(--k)}
+.card .how{color:var(--muted);font-size:clamp(15px,1.8vh,18px);margin:4px 0 clamp(6px,1.2vh,14px);min-height:2.7em}
+.stat{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:clamp(3px,0.7vh,9px) 0;border-top:1px solid var(--line)}
+.stat span{color:var(--muted);font-size:clamp(14px,1.75vh,18px);line-height:1.2;white-space:nowrap}
+.stat b{font-size:clamp(24px,min(2vw,4.2vh),46px);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.1}
+.stat.big b{color:var(--k)}
+.stat.eat span{color:var(--text);font-weight:700}
+.stat.paper b{font-size:clamp(20px,min(1.7vw,3.2vh),32px);color:var(--muted)}
+.note{margin:clamp(6px,1.2vh,12px) 0 0;font-size:clamp(15px,1.8vh,18px);color:var(--k);font-weight:700;line-height:1.3;min-height:2.6em}
+.chart{padding:16px 18px 10px}
+.chart h3{margin:0 0 4px;font-size:18px;font-weight:700}
+.chart .sub{margin:0 0 6px;color:var(--muted);font-size:14px}
+#chart{display:block;width:100%;height:auto}
+.foot{color:var(--muted);font-size:13px;margin:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+  <header>
+    <div>
+      <p class="eyebrow">Live demo · Grow, then protect</p>
+      <h1>Same tree. Same returns. Three choices.</h1>
+    </div>
+    <div class="hbtns">
+      <button class="ghost" id="reset" type="button">Reset to example</button>
+      <button class="ghost" id="fs" type="button">Full screen</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <section class="panel inputs" aria-label="Your numbers">
+      <div class="currow">
+        <span class="flabel">Currency</span>
+        <div class="seg" role="group" aria-label="Currency">
+          <button type="button" id="curN" aria-pressed="true">₦</button>
+          <button type="button" id="curD" aria-pressed="false">$</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="cap">Starting capital (the tree)</label>
+        <div class="inrow auto" id="caprow"><span class="cs">₦</span><input id="cap" inputmode="numeric" value="10,000,000" readonly></div>
+        <button type="button" class="switch" id="auto" role="switch" aria-checked="true"><span class="knob"></span><span>Work out the capital needed to reach your number</span></button>
+      </div>
+      <div class="pair">
+        <div class="field">
+          <label for="ret">Yearly return</label>
+          <div class="inrow"><input id="ret" type="number" step="1" value="35"><span>%</span></div>
+        </div>
+        <div class="field">
+          <label for="inf">Inflation</label>
+          <div class="inrow"><input id="inf" type="number" step="1" value="23"><span>%</span></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="goal">Guilt-free yearly income you want, in today’s worth</label>
+        <div class="inrow"><span class="cs">₦</span><input id="goal" inputmode="numeric" value="1,900,000"></div>
+      </div>
+      <div class="field">
+        <div class="rangehead"><label for="nc">C compounds for</label><b id="ncv">5 years</b></div>
+        <input id="nc" type="range" min="1" max="10" step="1" value="5">
+      </div>
+      <div class="field">
+        <div class="rangehead"><label for="yrs">Years to show</label><b id="yrsv">10</b></div>
+        <input id="yrs" type="range" min="5" max="35" step="1" value="10">
+      </div>
+      <div class="field">
+        <div class="rangehead"><label for="sp">C still enjoys while growing</label><b id="spv">0%</b></div>
+        <input id="sp" type="range" min="0" max="60" step="5" value="0">
+      </div>
+    </section>
+
+    <div class="right">
+      <div class="number">
+        <p><strong>Your number</strong>The tree size that pays your yearly income, forever</p>
+        <b id="fNum">–</b>
+      </div>
+      <p class="after" id="after">After 10 years</p>
+      <div class="cards">
+        <article class="card" style="--k:var(--a)">
+          <div class="treebox"><svg role="img" aria-label="A dying, termite-eaten tree: bare branches, two snapped and hanging, two withered fruits, sawdust at its base" class="tree" viewBox="0 0 240 170" preserveAspectRatio="xMidYMax meet"><g fill="none" stroke="#8E6E52" stroke-linecap="round" stroke-linejoin="round">
+<path d="M120 102 C112 92 102 84 86 66" stroke-width="8"/><path d="M120 104 C130 94 142 84 158 70" stroke-width="8"/><path d="M120 104 C120 88 121 74 122 56" stroke-width="7"/>
+<path d="M101 83 C92 82 85 84 76 88" stroke-width="4"/><path d="M76 88 L68 84" stroke-width="2"/><path d="M93 75 C90 66 89 58 88 46" stroke-width="4"/><path d="M88 46 L82 38" stroke-width="2"/><path d="M88 46 L93 37" stroke-width="2"/><path d="M86 66 C84 58 82 52 78 44" stroke-width="3"/>
+<path d="M86 66 L79 61" stroke-width="5"/><path d="M75 66 C73 76 72 86 72 98" stroke-width="4"/><path d="M72 88 L65 93" stroke-width="2"/><path d="M72 98 L76 106" stroke-width="2"/>
+<path d="M140 87 C148 87 156 90 164 95" stroke-width="4"/><path d="M164 95 L172 93" stroke-width="2"/><path d="M149 78 C151 68 152 60 152 48" stroke-width="4"/><path d="M152 48 L147 39" stroke-width="2"/><path d="M152 48 L158 40" stroke-width="2"/>
+<path d="M158 70 L165 65" stroke-width="5"/><path d="M169 69 C173 79 176 90 177 104" stroke-width="4"/><path d="M175 90 L183 95" stroke-width="2"/><path d="M177 104 L173 112" stroke-width="2"/>
+<path d="M121 78 C115 72 110 68 104 64" stroke-width="3"/><path d="M104 64 L99 57" stroke-width="2"/><path d="M121 70 C127 64 132 60 138 56" stroke-width="3"/><path d="M138 56 L143 49" stroke-width="2"/><path d="M122 56 C119 50 117 46 114 40" stroke-width="3"/><path d="M122 56 L126 48" stroke-width="2.5"/></g>
+<g stroke="#C9A27A" stroke-width="1.6" stroke-linecap="round"><path d="M79 61 L76 65"/><path d="M80 62 L74 64"/><path d="M165 65 L169 69"/><path d="M164 66 L170 67"/></g>
+<path d="M109 161 C112 140 113 122 116 102 L125 102 C128 122 129 140 132 161 Z" fill="#8E6E52"/>
+<path d="M119 152 C119 140 120 128 121 114" stroke="#5E4633" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+<ellipse cx="124" cy="120" rx="2.2" ry="3" fill="#3A2A1E"/><ellipse cx="116" cy="134" rx="2" ry="2.6" fill="#3A2A1E"/><ellipse cx="126" cy="145" rx="2.2" ry="2.8" fill="#3A2A1E"/>
+<path d="M98 84 L98 89" stroke="#8E6E52" stroke-width="2"/><ellipse cx="98" cy="94" rx="5" ry="6" fill="#B5653A"/><circle cx="99.5" cy="96" r="1.4" fill="#6E3A20"/>
+<path d="M154 76 L154 81" stroke="#8E6E52" stroke-width="2"/><ellipse cx="154" cy="86" rx="5" ry="6" fill="#F08A4B" opacity="0.85"/><circle cx="152.5" cy="88" r="1.4" fill="#6E3A20"/>
+<path d="M96 160 Q106 151 116 156 Q121 150 128 155 Q137 151 146 160 Z" fill="#B89474"/>
+<g fill="#C9A27A"><circle cx="88" cy="158" r="1.6"/><circle cx="92" cy="155" r="1.2"/><circle cx="152" cy="157" r="1.6"/><circle cx="158" cy="159" r="1.2"/><circle cx="104" cy="152" r="1.2"/><circle cx="136" cy="151" r="1.3"/><circle cx="126" cy="150" r="1"/><circle cx="127" cy="138" r="1"/><circle cx="125" cy="128" r="0.9"/></g>
+<g stroke="#C9A27A" stroke-width="1.6" stroke-linecap="round"><path d="M80 158 L85 156"/><path d="M162 156 L167 158"/><path d="M144 154 L148 152"/><path d="M98 153 L101 150"/></g>
+<rect x="30" y="160" width="180" height="6" rx="3" fill="#2A4064"/></svg></div>
+          <h2><em>A</em> · Eats it all</h2>
+          <p class="how" id="hA">Withdraws all profit, every year.</p>
+          <div class="stat paper"><span>Balance sheet</span><b id="mA">–</b></div>
+          <div class="stat big"><span>Tree’s real worth</span><b id="tA">–</b></div>
+          <div class="stat"><span>Total fruit per year</span><b id="pA">–</b></div>
+          <div class="stat eat"><span>Eaten per year (all)</span><b id="iA">–</b></div>
+          <p class="note" id="nA"></p>
+        </article>
+        <article class="card" style="--k:var(--b)">
+          <div class="treebox"><svg role="img" aria-label="A healthy medium tree" class="tree" viewBox="0 0 240 170" preserveAspectRatio="xMidYMax meet"><g><rect x="30" y="160" width="180" height="6" rx="3" fill="#2A4064"/><path d="M112 160 L114 104 L126 104 L128 160 Z" fill="#7A5A40"/><circle cx="120" cy="76" r="40" fill="#6EA0F5"/><circle cx="88" cy="96" r="28" fill="#6EA0F5"/><circle cx="152" cy="96" r="28" fill="#6EA0F5"/><circle cx="120" cy="104" r="28" fill="#6EA0F5"/><circle cx="104" cy="66" r="7" fill="#E2B04A"/><circle cx="138" cy="62" r="7" fill="#E2B04A"/><circle cx="92" cy="104" r="7" fill="#E2B04A"/><circle cx="148" cy="100" r="7" fill="#E2B04A"/></g></svg></div>
+          <h2><em>B</em> · Protects it</h2>
+          <p class="how" id="hB">Puts back what inflation eats, enjoys the rest.</p>
+          <div class="stat paper"><span>Balance sheet</span><b id="mB">–</b></div>
+          <div class="stat big"><span>Tree’s real worth</span><b id="tB">–</b></div>
+          <div class="stat"><span>Total fruit per year</span><b id="pB">–</b></div>
+          <div class="stat eat"><span>Guilt-free fruit / year</span><b id="iB">–</b></div>
+          <p class="note" id="nB"></p>
+        </article>
+        <article class="card" style="--k:var(--c)">
+          <div class="treebox"><svg role="img" aria-label="An orchard: several fruit trees grown from one" class="tree" viewBox="0 0 240 170" preserveAspectRatio="xMidYMax meet"><g><rect x="10" y="160" width="220" height="6" rx="3" fill="#2A4064"/><path d="M63.7 148 L66.2 105.7 L77.8 105.7 L80.3 148 Z" fill="#7A5A40"/><circle cx="72.0" cy="85.4" r="27.6" fill="#2E8F62"/><circle cx="51.8" cy="102.0" r="19.3" fill="#2E8F62"/><circle cx="92.2" cy="102.0" r="19.3" fill="#2E8F62"/><circle cx="61.9" cy="113.0" r="17.5" fill="#2E8F62"/><circle cx="82.1" cy="113.0" r="17.5" fill="#2E8F62"/><circle cx="62.8" cy="78.1" r="4.6" fill="#E2B04A"/><circle cx="83.0" cy="83.6" r="4.6" fill="#E2B04A"/><circle cx="48.1" cy="103.8" r="4.6" fill="#E2B04A"/><circle cx="95.9" cy="105.7" r="4.6" fill="#E2B04A"/><circle cx="72.0" cy="100.2" r="4.6" fill="#E2B04A"/><circle cx="84.9" cy="116.7" r="4.6" fill="#E2B04A"/><circle cx="59.1" cy="116.7" r="4.6" fill="#E2B04A"/><path d="M159.7 148 L162.2 105.7 L173.8 105.7 L176.3 148 Z" fill="#7A5A40"/><circle cx="168.0" cy="85.4" r="27.6" fill="#2E8F62"/><circle cx="147.8" cy="102.0" r="19.3" fill="#2E8F62"/><circle cx="188.2" cy="102.0" r="19.3" fill="#2E8F62"/><circle cx="157.9" cy="113.0" r="17.5" fill="#2E8F62"/><circle cx="178.1" cy="113.0" r="17.5" fill="#2E8F62"/><circle cx="158.8" cy="78.1" r="4.6" fill="#E2B04A"/><circle cx="179.0" cy="83.6" r="4.6" fill="#E2B04A"/><circle cx="144.1" cy="103.8" r="4.6" fill="#E2B04A"/><circle cx="191.9" cy="105.7" r="4.6" fill="#E2B04A"/><circle cx="168.0" cy="100.2" r="4.6" fill="#E2B04A"/><circle cx="180.9" cy="116.7" r="4.6" fill="#E2B04A"/><circle cx="155.1" cy="116.7" r="4.6" fill="#E2B04A"/><path d="M31.0 162 L33.1 126.1 L42.9 126.1 L45.0 162 Z" fill="#7A5A40"/><circle cx="38.0" cy="109.0" r="23.4" fill="#4CC38A"/><circle cx="20.8" cy="123.0" r="16.4" fill="#4CC38A"/><circle cx="55.2" cy="123.0" r="16.4" fill="#4CC38A"/><circle cx="29.4" cy="132.4" r="14.8" fill="#4CC38A"/><circle cx="46.6" cy="132.4" r="14.8" fill="#4CC38A"/><circle cx="30.2" cy="102.7" r="3.9" fill="#E2B04A"/><circle cx="47.4" cy="107.4" r="3.9" fill="#E2B04A"/><circle cx="17.7" cy="124.6" r="3.9" fill="#E2B04A"/><circle cx="58.3" cy="126.1" r="3.9" fill="#E2B04A"/><circle cx="38.0" cy="121.4" r="3.9" fill="#E2B04A"/><circle cx="48.9" cy="135.5" r="3.9" fill="#E2B04A"/><circle cx="27.1" cy="135.5" r="3.9" fill="#E2B04A"/><path d="M195.0 162 L197.1 126.1 L206.9 126.1 L209.0 162 Z" fill="#7A5A40"/><circle cx="202.0" cy="109.0" r="23.4" fill="#4CC38A"/><circle cx="184.8" cy="123.0" r="16.4" fill="#4CC38A"/><circle cx="219.2" cy="123.0" r="16.4" fill="#4CC38A"/><circle cx="193.4" cy="132.4" r="14.8" fill="#4CC38A"/><circle cx="210.6" cy="132.4" r="14.8" fill="#4CC38A"/><circle cx="194.2" cy="102.7" r="3.9" fill="#E2B04A"/><circle cx="211.4" cy="107.4" r="3.9" fill="#E2B04A"/><circle cx="181.7" cy="124.6" r="3.9" fill="#E2B04A"/><circle cx="222.3" cy="126.1" r="3.9" fill="#E2B04A"/><circle cx="202.0" cy="121.4" r="3.9" fill="#E2B04A"/><circle cx="212.9" cy="135.5" r="3.9" fill="#E2B04A"/><circle cx="191.1" cy="135.5" r="3.9" fill="#E2B04A"/><path d="M109.0 162 L112.3 105.9 L127.7 105.9 L131.0 162 Z" fill="#7A5A40"/><circle cx="120.0" cy="79.0" r="36.6" fill="#4CC38A"/><circle cx="93.2" cy="101.0" r="25.6" fill="#4CC38A"/><circle cx="146.8" cy="101.0" r="25.6" fill="#4CC38A"/><circle cx="106.6" cy="115.6" r="23.2" fill="#4CC38A"/><circle cx="133.4" cy="115.6" r="23.2" fill="#4CC38A"/><circle cx="107.8" cy="69.3" r="6.1" fill="#E2B04A"/><circle cx="134.6" cy="76.6" r="6.1" fill="#E2B04A"/><circle cx="88.3" cy="103.4" r="6.1" fill="#E2B04A"/><circle cx="151.7" cy="105.9" r="6.1" fill="#E2B04A"/><circle cx="120.0" cy="98.6" r="6.1" fill="#E2B04A"/><circle cx="137.1" cy="120.5" r="6.1" fill="#E2B04A"/><circle cx="102.9" cy="120.5" r="6.1" fill="#E2B04A"/></g></svg></div>
+          <h2><em>C</em> · Grows it first</h2>
+          <p class="how" id="hC">Compounds first, then switches to what B does.</p>
+          <div class="stat paper"><span>Balance sheet</span><b id="mC">–</b></div>
+          <div class="stat big"><span>Tree’s real worth</span><b id="tC">–</b></div>
+          <div class="stat"><span>Total fruit per year</span><b id="pC">–</b></div>
+          <div class="stat eat"><span>Guilt-free fruit / year</span><b id="iC">–</b></div>
+          <p class="note" id="nC"></p>
+        </article>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <section class="panel chart" aria-label="Tree size over time">
+    <h3>What each tree can really buy, year by year</h3>
+    <p class="sub">All figures in today’s money, after inflation.</p>
+    <svg id="chart" viewBox="0 0 1000 340" role="img" aria-label="Line chart of each investor's capital in today's money"></svg>
+  </section>
+  <p class="foot">Illustration only, not a forecast or a promise of returns. Real returns vary year to year and some years can be negative. “Today’s money” means each year’s amount divided by that year’s price level.</p>
+</div>
+
+<script>
+(function(){
+  var cur = '₦', auto = true;
+  var $ = function(id){ return document.getElementById(id); };
+  var DEF = {cap:10000000, ret:35, inf:23, goal:1900000, nc:5, yrs:10, sp:0};
+
+  function parseMoney(s){ var n = parseFloat(String(s).replace(/[^0-9.]/g,'')); return isFinite(n) ? n : 0; }
+  function withCommas(n){ return Math.round(n).toLocaleString('en-US'); }
+  function money(n){
+    var a = Math.abs(n), s;
+    if (a >= 1e9) s = (n/1e9).toFixed(a>=1e10?1:2) + 'bn';
+    else if (a >= 1e6) s = (n/1e6).toFixed(a>=1e8?0:1) + 'm';
+    else if (a >= 1e3) s = (n/1e3).toFixed(a>=1e5?0:1) + 'k';
+    else s = Math.round(n).toString();
+    return cur + s;
+  }
+  function yy(n){ return n + (n === 1 ? ' year' : ' years'); }
+
+  // Flows in year t are valued at the start-of-year price level; capital at end of year t at that year's price level.
+  // A eats all profit. B eats only the real profit. C replants for nc years (spending share s), then does what B does.
+  function simulate(K0, r, i, N, nc, s){
+    var res = {};
+    ['A','B','C'].forEach(function(k){
+      var K = K0, real = [K0], fruit = [];
+      for (var t = 1; t <= N; t++){
+        var p0 = Math.pow(1+i, t-1), profit = r*K, spend;
+        if (k === 'A') spend = Math.max(0, profit);
+        else if (k === 'B' || t > nc) spend = Math.max(0, (r-i)*K);
+        else spend = Math.max(0, s*profit);
+        K = K + profit - spend;
+        fruit.push(spend/p0);
+        real.push(K/Math.pow(1+i, t));
+      }
+      res[k] = {real:real, fruit:fruit, nominal:K};
+    });
+    return res;
+  }
+
+  function read(){
+    return {
+      cap: parseMoney($('cap').value), ret: (parseFloat($('ret').value)||0)/100,
+      inf: (parseFloat($('inf').value)||0)/100, goal: parseMoney($('goal').value),
+      nc: parseInt($('nc').value,10), yrs: parseInt($('yrs').value,10), sp: parseInt($('sp').value,10)/100
+    };
+  }
+
+  function render(){
+    var ncEl = $('nc'), N = parseInt($('yrs').value,10);
+    ncEl.max = N; if (parseInt(ncEl.value,10) > N) ncEl.value = N;
+    var v = read();
+    $('yrsv').textContent = N; $('after').textContent = 'After ' + N + ' years · in today’s money'; $('ncv').textContent = yy(v.nc); $('spv').textContent = Math.round(v.sp*100) + '%';
+    document.querySelectorAll('.cs').forEach(function(e){ e.textContent = cur; });
+
+    var goalK = v.ret > v.inf ? v.goal / (v.ret - v.inf) : Infinity;
+    $('fNum').textContent = isFinite(goalK) ? money(goalK) : 'out of reach';
+
+    // Switch on: work back from your number to the capital C needs today.
+    var g = (1 + v.ret*(1 - v.sp)) / (1 + v.inf);
+    if (auto){
+      if (isFinite(goalK) && g > 0){ v.cap = goalK / Math.pow(g, v.nc); $('cap').value = withCommas(v.cap); }
+    }
+    var R = simulate(v.cap, v.ret, v.inf, N, v.nc, v.sp);
+
+    // Per-year figures are year N's flows in today's money. If C is still compounding at year N,
+    // show what its orchard grows and pays from the next year, once it switches to B's mode.
+    var cStill = v.nc >= N, F = {};
+    ['A','B','C'].forEach(function(k){
+      var d = R[k], grown, eaten;
+      if (k === 'C' && cStill){ grown = v.ret * d.real[N]; eaten = Math.max(0, (v.ret - v.inf) * d.real[N]); }
+      else { grown = v.ret * d.real[N-1]; eaten = d.fruit[N-1]; }
+      F[k] = {grown:grown, eaten:eaten, back:Math.max(0, grown - eaten)};
+      $('m'+k).textContent = money(d.nominal);
+      $('t'+k).textContent = money(d.real[N]);
+      $('p'+k).textContent = money(grown);
+      $('i'+k).textContent = money(eaten);
+    });
+
+    $('nA').textContent = 'Eats it all, so the tree shrinks. Fruit falls from ' + money(R.A.fruit[0]) + ' to ' + money(F.A.eaten) + '.';
+    $('nB').textContent = v.ret > v.inf ? 'Puts ' + money(F.B.back) + ' back for inflation. The tree stays whole.' : 'Returns trail inflation: nothing is safe to eat.';
+    $('hC').textContent = 'Compounds for ' + yy(v.nc) + ', then switches to what B does.';
+    if (cStill) $('nC').textContent = 'Compounds all ' + yy(N) + ' into an orchard. From year ' + (N+1) + ': ' + money(F.C.eaten) + ' a year, guilt-free.';
+    else $('nC').textContent = 'Compounded for ' + yy(v.nc) + ' to build an orchard, then switched to Investor B’s mode.';
+
+    drawChart(R, N, v.nc, goalK);
+  }
+
+  function drawChart(R, N, nc, goalK){
+    var svg = $('chart'), W = 1000, H = 340, L = 80, Rt = 170, T = 18, B = 44;
+    var max = 0; ['A','B','C'].forEach(function(k){ R[k].real.forEach(function(x){ if (x > max) max = x; }); });
+    if (isFinite(goalK) && goalK < max*1.6) max = Math.max(max, goalK);
+    max = niceMax(max*1.08);
+    var x = function(t){ return L + (W-L-Rt)*t/N; }, y = function(val){ return T + (H-T-B)*(1 - val/max); };
+    var h = '';
+    for (var g = 0; g <= 4; g++){
+      var gv = max*g/4, gy = y(gv);
+      h += '<line x1="'+L+'" x2="'+(W-Rt)+'" y1="'+gy+'" y2="'+gy+'" stroke="#24395A" stroke-width="1"/>';
+      h += '<text x="'+(L-10)+'" y="'+(gy+6)+'" text-anchor="end" fill="#A3B4CB" font-size="17" font-family="Manrope, Arial">'+money(gv)+'</text>';
+    }
+    var step = N <= 10 ? 1 : 5;
+    for (var t = 0; t <= N; t += step){
+      h += '<text x="'+x(t)+'" y="'+(H-14)+'" text-anchor="middle" fill="#A3B4CB" font-size="17" font-family="Manrope, Arial">'+(t===0?'Today':'Yr '+t)+'</text>';
+    }
+    if (isFinite(goalK) && goalK <= max){
+      var ny = y(goalK);
+      h += '<line x1="'+L+'" x2="'+(W-Rt)+'" y1="'+ny+'" y2="'+ny+'" stroke="#E2B04A" stroke-width="2" stroke-dasharray="4 6" opacity="0.8"/>';
+      h += '<text x="'+(L+8)+'" y="'+(ny-8)+'" fill="#E2B04A" font-size="16" font-weight="700" font-family="Manrope, Arial">Your number</text>';
+    }
+    if (nc > 0 && nc < N){
+      var gx = x(nc);
+      h += '<line x1="'+gx+'" x2="'+gx+'" y1="'+T+'" y2="'+(H-B)+'" stroke="#E2B04A" stroke-width="2" stroke-dasharray="6 6"/>';
+      h += '<text x="'+(gx+8)+'" y="'+(T+18)+'" fill="#E2B04A" font-size="17" font-weight="700" font-family="Manrope, Arial">C switches to protect</text>';
+    }
+    var cols = {A:'#F08A4B', B:'#6EA0F5', C:'#4CC38A'}, names = {A:'A · eats all', B:'B · protects', C:'C · grows'};
+    var ends = [];
+    ['A','B','C'].forEach(function(k){
+      var pts = R[k].real.map(function(val,t){ return x(t).toFixed(1)+','+y(val).toFixed(1); }).join(' ');
+      h += '<polyline points="'+pts+'" fill="none" stroke="'+cols[k]+'" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>';
+      h += '<circle cx="'+x(N)+'" cy="'+y(R[k].real[N])+'" r="7" fill="'+cols[k]+'"/>';
+      ends.push({k:k, y:y(R[k].real[N])});
+    });
+    ends.sort(function(a,b){ return a.y-b.y; });
+    for (var e = 1; e < ends.length; e++){ if (ends[e].y - ends[e-1].y < 24) ends[e].y = ends[e-1].y + 24; }
+    ends.forEach(function(o){
+      h += '<text x="'+(x(N)+14)+'" y="'+(o.y+6)+'" fill="'+cols[o.k]+'" font-size="18" font-weight="800" font-family="Manrope, Arial">'+names[o.k]+'</text>';
+    });
+    svg.innerHTML = h;
+  }
+  function niceMax(v){
+    if (v <= 0) return 1;
+    var p = Math.pow(10, Math.floor(Math.log10(v))), m = v/p;
+    var n = m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10;
+    return n*p;
+  }
+
+  function setAuto(on){
+    auto = on;
+    $('auto').setAttribute('aria-checked', on);
+    $('cap').readOnly = on;
+    $('caprow').classList.toggle('auto', on);
+    render();
+  }
+  $('auto').addEventListener('click', function(){ setAuto(!auto); });
+
+  function fmtMoneyInput(el){
+    el.addEventListener('blur', function(){ if (!el.readOnly){ el.value = withCommas(parseMoney(el.value)); render(); } });
+  }
+  ['cap','ret','inf','goal','nc','yrs','sp'].forEach(function(id){ $(id).addEventListener('input', render); });
+  fmtMoneyInput($('cap')); fmtMoneyInput($('goal'));
+
+  function setCur(c){
+    cur = c; $('curN').setAttribute('aria-pressed', c==='₦'); $('curD').setAttribute('aria-pressed', c==='$'); render();
+  }
+  $('curN').addEventListener('click', function(){ setCur('₦'); });
+  $('curD').addEventListener('click', function(){ setCur('$'); });
+  $('reset').addEventListener('click', function(){
+    $('cap').value = withCommas(DEF.cap); $('ret').value = DEF.ret; $('inf').value = DEF.inf;
+    $('goal').value = withCommas(DEF.goal); $('yrs').value = DEF.yrs; $('nc').value = DEF.nc; $('sp').value = DEF.sp;
+    cur = '₦'; $('curN').setAttribute('aria-pressed', true); $('curD').setAttribute('aria-pressed', false);
+    setAuto(true);
+  });
+  $('fs').addEventListener('click', function(){
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else { var p = document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(function(){}); }
+    } catch(e){}
+  });
+  setAuto(true);
+})();
+</script>
+</body>
+</html>
